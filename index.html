@@ -1,34 +1,134 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Research Workbook Viewer</title>
-<style>
-:root{--ink:#172033;--muted:#687386;--line:#dce2ea;--panel:#f5f7fa;--blue:#1769aa;--green:#16845b}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
-header{padding:24px clamp(16px,4vw,48px) 18px;border-bottom:1px solid var(--line)}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-h1{font-size:clamp(22px,3vw,32px);margin:7px 0 4px;font-weight:650}.sub{color:var(--muted);margin:0}.wrap{padding:18px clamp(12px,3vw,36px) 30px}
-.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.tabs{display:flex;gap:6px;overflow:auto;padding:3px 0;flex:1}.tab{border:1px solid var(--line);background:#fff;padding:8px 13px;border-radius:7px;white-space:nowrap;cursor:pointer;color:#334155}.tab.active{background:#eaf3fb;border-color:#9bc4e5;color:#084f83;font-weight:650}
-input{min-width:220px;max-width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font:inherit}.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 0 10px}.gridbox{border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:72vh;background:white}table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-size:13px}th,td{border-right:1px solid #e6eaf0;border-bottom:1px solid #e6eaf0;padding:7px 10px;min-width:110px;max-width:360px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}thead th{position:sticky;top:0;background:#f0f3f7;z-index:2;font-weight:650;color:#354154}th.rownum{position:sticky;left:0;z-index:3;background:#f0f3f7;min-width:48px;width:48px;text-align:right;color:#7a8494;font-weight:500}tbody th.rownum{z-index:1}tbody tr:nth-child(even) td{background:#fbfcfe}tbody tr:hover td{background:#f1f7fc}.empty{padding:30px;text-align:center;color:var(--muted)}footer{border-top:1px solid var(--line);padding:13px clamp(16px,4vw,48px);font-size:11px;color:var(--muted)}.status{color:var(--green);font-weight:600}.error{padding:18px;border:1px solid #efc5c5;background:#fff7f7;border-radius:8px;color:#9a2525}
-</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browser-based refractory high-entropy alloy composition and thermodynamic explorer.">
+  <title>Refractory HEA | Composition & Thermodynamics Explorer</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
 <body>
-<header><div class="eyebrow">Research data portfolio</div><h1 id="title">Research Workbook Viewer</h1><p class="sub" id="description">Read-only browser access to selected workbook contents.</p></header>
-<main class="wrap"><div id="message" class="empty">Loading workbook data…</div><div id="app" hidden>
-<div class="toolbar"><nav class="tabs" id="tabs" aria-label="Worksheets"></nav><input id="search" type="search" placeholder="Search this worksheet…" aria-label="Search worksheet"></div>
-<div class="meta"><span id="sheet-meta"></span><span class="status">Browser viewing</span><span>No Excel download provided</span></div>
-<div class="gridbox" id="gridbox"><table id="grid"></table></div>
-</div></main><footer>Research workbook preview · Values are presented for viewing. The original Excel workbook is not distributed by this page.</footer>
-<script>
-let workbook=null, active=0;
-const $=id=>document.getElementById(id);
-function showMessage(text,error=false){$('message').hidden=false;$('message').textContent=text;$('message').className=error?'error':'empty';$('app').hidden=true;}
-function renderTabs(){const tabs=$('tabs');tabs.innerHTML='';workbook.sheets.forEach((s,i)=>{const b=document.createElement('button');b.className='tab'+(i===active?' active':'');b.textContent=s.name;b.onclick=()=>{active=i;$('search').value='';renderTabs();renderSheet();};tabs.appendChild(b);});}
-function renderSheet(){const s=workbook.sheets[active];const query=$('search').value.trim().toLowerCase();const rows=s.rows||[];const filtered=rows.map((r,i)=>({r,i})).filter(({r})=>!query||r.some(v=>String(v??'').toLowerCase().includes(query)));const table=$('grid');table.innerHTML='';
-const maxCols=Math.max(0,...rows.map(r=>r.length));if(!maxCols){table.innerHTML='<tbody><tr><td class="empty">This worksheet contains no displayable cells.</td></tr></tbody>';}
-else{const thead=document.createElement('thead'),hr=document.createElement('tr'),corner=document.createElement('th');corner.className='rownum';corner.textContent='';hr.appendChild(corner);for(let c=0;c<maxCols;c++){const th=document.createElement('th');th.textContent=columnName(c);hr.appendChild(th);}thead.appendChild(hr);table.appendChild(thead);const body=document.createElement('tbody');filtered.forEach(({r,i})=>{const tr=document.createElement('tr'),n=document.createElement('th');n.className='rownum';n.textContent=i+1;tr.appendChild(n);for(let c=0;c<maxCols;c++){const td=document.createElement('td');td.textContent=r[c]??'';tr.appendChild(td);}body.appendChild(tr);});table.appendChild(body);}
-$('sheet-meta').textContent=`${s.name} · ${filtered.length} displayed rows · ${maxCols} columns`;
-}
-function columnName(n){let x=n+1,out='';while(x){let r=(x-1)%26;out=String.fromCharCode(65+r)+out;x=Math.floor((x-1)/26);}return out;}
-$('search').addEventListener('input',renderSheet);
-fetch('./workbook-data.json').then(r=>{if(!r.ok)throw new Error('Could not load workbook-data.json');return r.json();}).then(data=>{if(!data.sheets||!data.sheets.length)throw new Error('No worksheets found in workbook-data.json. Run the conversion script first.');workbook=data;$('title').textContent=data.title||'Research Workbook Viewer';$('description').textContent=data.description||'Read-only browser access to selected workbook contents.';$('message').hidden=true;$('app').hidden=false;renderTabs();renderSheet();}).catch(e=>showMessage(e.message+' Check that workbook-data.json is in the same folder as index.html.',true));
-</script></body></html>
+  <header class="topbar">
+    <div class="brand-mark">HEA</div>
+    <div class="brand-copy">
+      <div class="eyebrow">COMPUTATIONAL MATERIALS TOOL</div>
+      <div class="brand-title">Refractory HEA Explorer</div>
+    </div>
+    <div class="top-actions">
+      <span class="status-dot"></span><span class="status-label">Runs in your browser</span>
+      <a class="quiet-link" href="https://panda-adithya.github.io/Refractory-HEA-Database/" target="_blank" rel="noopener">Open database ↗</a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div>
+        <div class="eyebrow accent">ALLOY DESIGN · COMPOSITION ANALYSIS · THERMODYNAMIC DESCRIPTORS</div>
+        <h1>Composition &amp; thermodynamic explorer</h1>
+        <p>Enter up to eight elements and their atomic percentages to explore elemental properties, pairwise Miedema enthalpies and alloy descriptors.</p>
+      </div>
+      <div class="formula-chip" id="alloyFormula">Ti50V10Zr24Hf12Ta0.5Al3.5</div>
+    </section>
+
+    <section class="panel input-panel">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">01 / COMPOSITION</div>
+          <h2>Alloy inputs</h2>
+          <p class="muted">Enter atomic number (Z) and atomic percentage (%At). Elemental properties are populated from the supplied workbook data.</p>
+        </div>
+        <div class="input-actions">
+          <button class="btn btn-secondary" id="resetBtn" type="button">Restore workbook example</button>
+          <button class="btn btn-primary" id="calculateBtn" type="button">Recalculate ↗</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table input-table">
+          <thead>
+            <tr><th>Sl. No.</th><th>Atomic no. (Z)</th><th>Element</th><th>Atomic %</th><th>Atomic mass</th><th>Metallic radius</th><th>VEC</th><th>Density</th><th>Melting point (K)</th><th>χe</th><th></th></tr>
+          </thead>
+          <tbody id="inputRows"></tbody>
+        </table>
+      </div>
+      <div class="input-footer">
+        <span id="compositionStatus" class="status-message">Atomic percentage total: 100%</span>
+        <span class="muted small">Up to 8 constituents · Miedema data availability required for ΔHmix</span>
+      </div>
+      <div id="errorBox" class="alert hidden" role="alert"></div>
+    </section>
+
+    <section class="metric-grid" id="metricCards">
+      <article class="metric-card"><div class="metric-label">Δχ</div><div class="metric-value" id="m-dchi">—</div><div class="metric-note">Electronegativity difference (%)</div></article>
+      <article class="metric-card"><div class="metric-label">ρm</div><div class="metric-value" id="m-rhom">—</div><div class="metric-note">Calculated mean density</div></article>
+      <article class="metric-card"><div class="metric-label">δ</div><div class="metric-value" id="m-delta">—</div><div class="metric-note">Atomic size difference (%)</div></article>
+      <article class="metric-card"><div class="metric-label">VEC</div><div class="metric-value" id="m-vec">—</div><div class="metric-note">Valence electron concentration</div></article>
+      <article class="metric-card"><div class="metric-label">γ</div><div class="metric-value" id="m-gamma">—</div><div class="metric-note">Radius-based parameter</div></article>
+      <article class="metric-card"><div class="metric-label">Tm</div><div class="metric-value" id="m-tm">—</div><div class="metric-note">Mean melting point (K)</div></article>
+      <article class="metric-card"><div class="metric-label">ΔSmix</div><div class="metric-value" id="m-smix">—</div><div class="metric-note">Mixing entropy (J mol⁻¹ K⁻¹)</div></article>
+      <article class="metric-card"><div class="metric-label">ΔHmix</div><div class="metric-value" id="m-hmix">—</div><div class="metric-note">Mixing enthalpy (kJ mol⁻¹)</div></article>
+      <article class="metric-card"><div class="metric-label">Ω</div><div class="metric-value" id="m-omega">—</div><div class="metric-note">Thermodynamic parameter</div></article>
+      <article class="metric-card"><div class="metric-label">Λ</div><div class="metric-value" id="m-lambda">—</div><div class="metric-note">Entropy / size descriptor</div></article>
+    </section>
+
+    <section class="charts-grid">
+      <article class="panel chart-panel chart-wide">
+        <div class="chart-title"><div><div class="eyebrow">02 / COMPOSITION</div><h3>Atomic and weight fractions</h3></div><span class="chart-tag">%</span></div>
+        <div id="compositionChart" class="chart"></div>
+      </article>
+      <article class="panel chart-panel">
+        <div class="chart-title"><div><div class="eyebrow">03 / ELEMENTAL PROPERTIES</div><h3>Metallic radius</h3></div><span class="chart-tag">Å</span></div>
+        <div id="radiusChart" class="chart"></div>
+      </article>
+      <article class="panel chart-panel">
+        <div class="chart-title"><div><div class="eyebrow">03 / ELEMENTAL PROPERTIES</div><h3>Density</h3></div><span class="chart-tag">g cm⁻³</span></div>
+        <div id="densityChart" class="chart"></div>
+      </article>
+      <article class="panel chart-panel">
+        <div class="chart-title"><div><div class="eyebrow">03 / ELEMENTAL PROPERTIES</div><h3>Melting point</h3></div><span class="chart-tag">10³ K</span></div>
+        <div id="meltingChart" class="chart"></div>
+      </article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel matrix-panel">
+        <div class="section-heading compact">
+          <div><div class="eyebrow">04 / BINARY INTERACTIONS</div><h2>Miedema pairwise enthalpy matrix</h2><p class="muted">Workbook values for the currently selected elements.</p></div>
+          <span class="chart-tag">kJ mol⁻¹</span>
+        </div>
+        <div class="table-wrap matrix-wrap"><table class="matrix-table" id="miedemaTable"></table></div>
+        <p class="small muted matrix-note">The diagonal is shown as “—” where the source matrix has no self-interaction value.</p>
+      </article>
+      <article class="panel">
+        <div class="section-heading compact"><div><div class="eyebrow">05 / CLASSIFICATION INDICATORS</div><h2>Workbook criteria</h2></div></div>
+        <div class="criteria-list" id="criteriaList"></div>
+        <div class="composition-summary">
+          <div class="eyebrow">NOMINAL COMPOSITION</div>
+          <div class="summary-formula" id="weightFormula">—</div>
+          <div class="small muted">Formula strings use the atomic-percentage and weight-percentage values calculated from the input composition.</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel properties-panel">
+      <div class="section-heading compact"><div><div class="eyebrow">06 / CALCULATED RESULTS</div><h2>Element contribution table</h2><p class="muted">Element-level values used by the alloy calculations.</p></div></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Element</th><th>Z</th><th>%At</th><th>%Wt</th><th>A (g mol⁻¹)</th><th>Metallic radius (Å)</th><th>VEC</th><th>ρi (g cm⁻³)</th><th>Tm,i (K)</th><th>χe</th></tr></thead>
+          <tbody id="propertiesRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="notes">
+      <div><strong>Calculation provenance</strong><p>Elemental properties, Miedema pairwise interaction values, calculation relationships and classification thresholds are extracted from the supplied DataHEA_WB workbook. This web implementation is a reproduction of that workbook logic, not an independent validation of the underlying model.</p></div>
+      <div><strong>Use responsibly</strong><p>Check units, data provenance and model assumptions before using results in publications or design decisions. This page runs calculations locally in the browser; no workbook upload or server-side calculation is required.</p></div>
+    </section>
+    <footer>Refractory HEA Explorer · Browser-based research tool · <span id="year"></span></footer>
+  </main>
+  <script src="assets/app.js"></script>
+</body>
+</html>
