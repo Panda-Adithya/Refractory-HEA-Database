@@ -663,3 +663,24 @@ body{padding:10px}
   .thesis-viewer-heading { align-items: flex-start; flex-direction: column; }
   .thesis-pdf-frame { height: 72vh; min-height: 440px; }
 }
+/* Force desktop-style layout on mobile */
+@media screen and (max-width: 768px) {
+
+    html {
+        min-width: 1200px;
+        overflow-x: auto;
+    }
+
+    body {
+        min-width: 1200px;
+        width: 1200px;
+        overflow-x: auto;
+    }
+
+    .page {
+        width: 1200px;
+        max-width: none;
+        margin: 0 auto;
+    }
+
+}
