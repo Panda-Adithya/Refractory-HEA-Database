@@ -1,0 +1,665 @@
+*{box-sizing:border-box}
+:root{--line:#333;--frame:#c6d99a;--head:#dce8c7;--input:#f6cda4;--soft:#f2f2ed;--text:#171717;--muted:#555}
+html,body{margin:0;padding:0;background:#fff;color:var(--text);font:13px "Times New Roman",Times,serif}
+body{padding:10px}
+.page{width:min(100%,1200px);margin:0 auto;padding:7px;background:var(--frame);border:1px solid #a9c47c;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:
+"intro intro intro intro intro intro"
+"inputs inputs inputs inputs comp comp"
+"radius radius density density melting melting"
+"matrix matrix matrix matrix props props"
+"matrix matrix matrix matrix criteria criteria"
+"description description description description description description";gap:5px}
+.intro{grid-area:intro;display:flex;align-items:center;justify-content:space-between;padding:1px 4px 5px;gap:12px}
+.worksheet-title{font-weight:bold;font-size:18px}
+.formula-chip{font-weight:bold;font-size:14px;text-align:center;background:#fffde8;border:1px solid #888;padding:5px 9px}
+.input-panel{grid-area:inputs}
+.charts-grid{display:contents}
+.chart-wide{grid-area:comp}
+.charts-grid>.chart-panel:nth-child(2){grid-area:radius}
+.charts-grid>.chart-panel:nth-child(3){grid-area:density}
+.charts-grid>.chart-panel:nth-child(4){grid-area:melting}
+.lower-grid{display:contents}
+.matrix-panel{grid-area:matrix}
+.lower-grid>.panel{grid-area:criteria}
+.properties-block{grid-area:props;background:#fff;border:1px solid var(--line);padding:5px}
+.properties-block>h2{font-size:15px;margin:1px 2px 4px}
+.metric-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0}
+.panel,.metric-card{background:#fff;border:1px solid var(--line);border-radius:2px;box-shadow:none;min-width:0}
+.input-panel{padding:0;margin:0}
+.section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:0;padding:5px 7px}
+.section-heading h2{font-size:15px;margin:1px 0 3px;font-weight:bold}
+.section-heading p{font-size:12px;margin:0}
+.eyebrow{display:none}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.input-actions{display:flex;gap:5px}
+.btn{font:12px "Times New Roman",Times,serif;padding:4px 10px;border:1px solid #888;border-radius:2px;background:#f5f5f0;color:#111;cursor:pointer}
+.btn-primary{background:#e4edcf}
+.btn-secondary{background:#f7f7f4}
+.table-wrap{width:100%;overflow:auto}
+.data-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+.data-table th,.data-table td{border:1px solid #444;padding:4px 5px;text-align:center;color:#111}
+.data-table th{background:var(--head);font-weight:bold;font-size:12px}
+.data-table td{background:#fff}
+.input-table td:nth-child(2),.input-table td:nth-child(4){background:var(--input)}
+.input-table input,.input-table select{width:100%;min-width:42px;border:0;border-radius:0;padding:2px;background:transparent;font:12px "Times New Roman",Times,serif;color:#111}
+.input-table .element-name{font-weight:bold}
+.input-table .remove-row{border:0;background:transparent;font:14px "Times New Roman",Times,serif;cursor:pointer}
+.input-footer{display:flex;justify-content:space-between;gap:6px;padding:4px 7px;font-size:11px}
+.status-message{font-weight:bold;color:#315d2b}
+.status-message.warning{color:#a00}
+.alert{margin:3px 7px;padding:5px 7px;background:#fff4d6;border:1px solid #c9a34c;color:#702b00;font-size:12px}
+.hidden{display:none}
+.metric-card{min-height:0;padding:5px 3px;text-align:center;border-width:0 1px 1px 0}
+.metric-label{font-weight:bold;font-size:12px}
+.metric-value{font-weight:bold;font-size:15px;margin:3px 0}
+.metric-note{display:none}
+.chart-panel{padding:0;min-width:0}
+.chart-title{display:none}
+.chart{height:215px;width:100%}
+.chart-wide .chart {
+    height: 245px;
+    min-height: 245px;
+}
+.chart-wide {
+    min-height: 290px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chart-wide .composition-summary {
+    margin-top: auto;
+}
+.composition-summary{background:#fffde8;border-top:1px solid #777;padding:5px 7px;text-align:center}
+.summary-formula{font-weight:bold;font-size:13px;margin:1px 0 3px;overflow-wrap:anywhere;color:#222}
+.matrix-panel,.lower-grid>.panel{padding:0;min-width:0}
+.compact{margin:0;padding:5px 7px}
+.compact h2{font-size:15px}
+.matrix-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.matrix-table th,.matrix-table td{padding:5px 8px;text-align:center;border:1px solid #444;min-width:40px;color:#111}
+.matrix-table th{background:#d9d9d9;font-weight:bold;position:static}
+.matrix-table th:first-child,.matrix-table td:first-child{position:static;text-align:left;background:#d9d9d9;font-weight:bold;color:#111}
+.matrix-table td.negative,.matrix-table td.positive,.matrix-table td.diagonal{color:#111}
+.matrix-note{font-size:10px;margin:3px 7px}
+.criteria-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.criterion{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border:1px solid #777;padding:7px 3px}
+.criterion-label,.criterion-value{font-size:12px;color:#111;background:transparent;padding:0;border-radius:0;text-align:center}
+.criterion-value{font-weight:bold}
+@media(max-width:850px){
+ body{padding:5px}
+ .page{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"intro intro" "inputs inputs" "comp comp" "radius density" "melting melting" "props props" "matrix matrix" "criteria criteria";padding:5px}
+ .chart,.chart-wide .chart{height:190px}
+ .formula-chip{max-width:55%;white-space:normal;font-size:12px}
+}
+@media(max-width:520px){
+ .page{grid-template-columns:1fr;grid-template-areas:"intro" "inputs" "comp" "radius" "density" "melting" "props" "matrix" "criteria"}
+ .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .section-heading{flex-wrap:wrap}
+ .input-footer{flex-direction:column}
+}
+/* Fix positioning of the Miedema matrix and criteria panels */
+.matrix-panel {
+    grid-area: matrix !important;
+    display: block;
+    min-height: 220px;
+}
+
+.lower-grid > .panel:not(.matrix-panel) {
+    grid-area: criteria !important;
+    display: block;
+}
+
+.matrix-wrap {
+    display: block;
+    overflow-x: auto;
+    min-height: 100px;
+}
+
+.matrix-table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.matrix-table th,
+.matrix-table td {
+    border: 1px solid #444;
+    padding: 6px 10px;
+    text-align: center;
+}
+/* Alloy properties: compact scientific descriptor table */
+.properties-block {
+    grid-area: props;
+    background: #fff;
+    border: 1px solid #b9c99c;
+    padding: 8px 10px;
+}
+
+.properties-block > h2 {
+    font-family: "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0 0 7px;
+    color: #263c2b;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid #d5ddc9;
+    border-left: 1px solid #d5ddc9;
+}
+
+.metric-card {
+    background: #fff;
+    border: 0;
+    border-right: 1px solid #d5ddc9;
+    border-bottom: 1px solid #d5ddc9;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 57px;
+    padding: 6px 3px;
+    text-align: center;
+}
+
+.metric-card:nth-child(odd) {
+    background: #f7f9f2;
+}
+
+.metric-label {
+    font-family: "Times New Roman", serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: #405b39;
+}
+
+.metric-value {
+    font-family: "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: bold;
+    color: #202820;
+    margin: 4px 0 0;
+}
+
+.metric-note {
+    display: none;
+}
+
+/* Solid-solution criteria: softer assessment table */
+.lower-grid > .panel:not(.matrix-panel) {
+    background: #fff;
+    border: 1px solid #b9c99c;
+    padding: 8px 10px;
+}
+
+.lower-grid > .panel:not(.matrix-panel) .compact {
+    padding: 2px 2px 8px;
+}
+
+.lower-grid > .panel:not(.matrix-panel) .compact h2 {
+    font-size: 16px;
+    color: #263c2b;
+}
+
+.criteria-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #d5ddc9;
+    border-left: 1px solid #d5ddc9;
+    gap: 0;
+}
+
+.criterion {
+    min-height: 65px;
+    padding: 8px 4px;
+    border: 0;
+    border-right: 1px solid #d5ddc9;
+    border-bottom: 1px solid #d5ddc9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    background: #fff;
+}
+
+.criterion:nth-child(even) {
+    background: #f7f9f2;
+}
+
+.criterion-label {
+    font-size: 12px;
+    color: #405040;
+}
+
+.criterion-value {
+    font-size: 13px;
+    font-weight: bold;
+    color: #315d38;
+    background: transparent;
+    padding: 0;
+}
+
+.criterion-value.neutral {
+    color: #8a632c;
+    background: transparent;
+}
+
+/* Research description at the bottom */
+.research-description {
+    grid-column: 1 / -1;
+    background: #fff;
+    border-top: 2px solid #a9bd87;
+    padding: 12px 14px;
+    margin-top: 3px;
+    color: #333;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.research-description h2 {
+    font-size: 16px;
+    color: #304b32;
+    margin: 0 0 6px;
+}
+
+.research-description p {
+    margin: 0 0 9px;
+}
+
+.thesis-link {
+    color: #315d38;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.thesis-link:hover {
+    color: #8a632c;
+}
+.research-description {
+    grid-area: description;
+}
+
+.descriptor-equations {
+    grid-area: description;
+    background: #fff;
+    border-top: 2px solid #a9bd87;
+    padding: 14px 16px;
+    margin-top: 5px;
+}
+
+.descriptor-equations h2 {
+    font-size: 17px;
+    color: #304b32;
+    margin: 0 0 7px;
+}
+
+.equation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid #d5ddc9;
+    border-left: 1px solid #d5ddc9;
+    margin-top: 10px;
+}
+
+.equation-item {
+    padding: 9px 11px;
+    border-right: 1px solid #d5ddc9;
+    border-bottom: 1px solid #d5ddc9;
+    background: #fff;
+    line-height: 1.7;
+}
+
+.equation-item:nth-child(4n+2),
+.equation-item:nth-child(4n+3) {
+    background: #f7f9f2;
+}
+
+.equation-item strong {
+    display: block;
+    color: #405b39;
+    margin-bottom: 3px;
+}
+
+.equation-item div {
+    font-family: "Times New Roman", serif;
+    font-size: 14px;
+}
+
+.equation-note {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #555;
+}
+
+@media(max-width:650px) {
+    .equation-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.model-reference {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-left: 3px solid #829b63;
+    background: #f7f9f2;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.model-reference h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #304b32;
+}
+
+.model-reference p {
+    margin: 5px 0;
+}
+
+.model-reference a {
+    color: #315d38;
+    font-weight: bold;
+}
+/* Keep all explanatory and reference sections visible below the calculator */
+
+/* Full-width explanatory sections below the calculator */
+
+.research-description,
+.descriptor-equations,
+.model-reference,
+.thesis-reference {
+    grid-area: auto !important;
+    grid-column: 1 / -1 !important;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: #fff;
+}
+
+.model-reference,
+.thesis-reference {
+    background: #f7f9f2;
+    border-left: 3px solid #829b63;
+}
+
+.research-description h2,
+.descriptor-equations h2,
+.model-reference h2,
+.thesis-reference h2 {
+    color: #304b32;
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.research-description p,
+.descriptor-equations p,
+.model-reference p,
+.thesis-reference p {
+    line-height: 1.6;
+    margin: 5px 0 9px;
+}
+
+
+/* Full-width explanatory sections below the calculator */
+
+.research-description,
+.descriptor-equations,
+.model-reference,
+.thesis-reference {
+    grid-column: 1 / -1 !important;
+    grid-area: auto !important;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background: #fff;
+    margin-top: 5px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+}
+
+.research-description,
+.descriptor-equations {
+    border: 1px solid #d5ddc9;
+}
+
+.model-reference,
+.thesis-reference {
+    border-left: 3px solid #829b63;
+    background: #f7f9f2;
+}
+
+.research-description h2,
+.descriptor-equations h2,
+.model-reference h2,
+.thesis-reference h2 {
+    font-size: 16px;
+    color: #304b32;
+    margin: 0 0 8px;
+}
+
+.research-description p,
+.descriptor-equations p,
+.model-reference p,
+.thesis-reference p {
+    line-height: 1.6;
+    margin: 5px 0 9px;
+}
+
+
+/* Interactive empirical-model selector and result table */
+.model-panel { min-width: 0; }
+.model-panel .section-heading { align-items: center; flex-wrap: wrap; }
+.model-picker-label { margin-left: auto; font-size: 12px; }
+.model-select {
+  min-width: 72px;
+  padding: 4px 22px 4px 7px;
+  border: 1px solid #777;
+  border-radius: 2px;
+  background: #fff;
+  color: #111;
+  font: 13px "Times New Roman", Times, serif;
+}
+.model-details { padding: 0 7px 7px; }
+.model-result-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.model-result-table th, .model-result-table td {
+  border: 1px solid #777; padding: 5px 6px; text-align: left; vertical-align: top;
+}
+.model-result-table th { width: 34%; background: #edf2e4; font-weight: bold; }
+.model-result-table td { background: #fff; overflow-wrap: anywhere; }
+.model-note { margin: 6px 1px 0; font-size: 11px; line-height: 1.4; color: #555; }
+
+
+/* Layout repair: the explanatory content must span the full worksheet width.
+   Keep the two-column arrangement only inside the explanatory wrapper. */
+.page > .bottom-info {
+  grid-column: 1 / -1 !important;
+  grid-area: auto !important;
+  width: 100%;
+  min-width: 0;
+  display: block;
+}
+
+.bottom-info .bottom-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.bottom-info .bottom-two-col > *,
+.bottom-info > .model-reference,
+.bottom-info > .thesis-reference {
+  width: 100%;
+  min-width: 0;
+  grid-column: auto;
+  margin: 0 0 8px;
+}
+
+.bottom-info .descriptor-equations {
+  grid-area: auto !important;
+  grid-column: auto !important;
+}
+
+@media (max-width: 850px) {
+  .page > .bottom-info {
+    grid-column: 1 / -1 !important;
+    width: 100%;
+  }
+  .bottom-info .bottom-two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .bottom-info .bottom-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Keep the chart and result panels visible in the responsive worksheet. */
+@media (max-width: 850px) {
+  .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page > .intro,
+  .page > .input-panel,
+  .page > .properties-block,
+  .page > .charts-grid,
+  .page > .lower-grid,
+  .page > .bottom-info {
+    grid-column: 1 / -1 !important;
+  }
+  .charts-grid,
+  .lower-grid {
+    display: contents;
+  }
+}
+
+
+/* Bottom content: full-width stacked sections, never narrow side-by-side columns. */
+.page > .bottom-info {
+  grid-column: 1 / -1 !important;
+  grid-area: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.bottom-info .bottom-two-col {
+  display: contents !important;
+}
+.bottom-info > *,
+.bottom-info .bottom-two-col > * {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  grid-column: 1 / -1 !important;
+  margin: 0 0 8px !important;
+  box-sizing: border-box;
+}
+.bottom-info .descriptor-equations {
+  grid-area: auto !important;
+  grid-column: 1 / -1 !important;
+}
+
+
+/* Definitive bottom-layout fix: let the four information sections become
+   direct grid items of .page and span all six worksheet columns. */
+.page > .bottom-info {
+  display: contents !important;
+  grid-area: auto !important;
+}
+.bottom-info .bottom-two-col {
+  display: contents !important;
+}
+.page > .bottom-info .research-description,
+.page > .bottom-info .descriptor-equations,
+.page > .bottom-info .model-reference,
+.page > .bottom-info .thesis-reference {
+  display: block !important;
+  grid-area: auto !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+  margin: 0 0 8px !important;
+  justify-self: stretch;
+  align-self: stretch;
+}
+
+
+/* Bibliography styling */
+.model-reference .reference-list {
+  margin: 6px 0 0;
+  padding-left: 22px;
+}
+.model-reference .reference-list li {
+  margin: 0 0 10px;
+  line-height: 1.55;
+}
+.model-reference .reference-list a {
+  overflow-wrap: anywhere;
+}
+.model-reference .reference-model {
+  display: block;
+  color: #52664c;
+  font-size: 0.95em;
+  margin-top: 2px;
+}
+
+
+/* Research abstract and embedded thesis brief */
+.research-abstract,
+.thesis-viewer-section {
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--line, #d8ddd4);
+  padding: 18px 20px;
+  margin: 0 0 14px;
+}
+.research-abstract h2,
+.thesis-viewer-section h2 { margin: 0 0 10px; }
+.research-abstract p {
+  max-width: 1050px;
+  line-height: 1.68;
+  margin: 0 0 11px;
+}
+.research-abstract p:last-child { margin-bottom: 0; }
+.thesis-viewer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.thesis-viewer-heading p { margin: 0; }
+.thesis-pdf-frame {
+  width: 100%;
+  height: min(78vh, 900px);
+  min-height: 560px;
+  border: 1px solid #cfd5cb;
+  background: #f4f5f2;
+}
+.thesis-pdf-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.thesis-viewer-note { margin: 9px 0 0; }
+@media (max-width: 700px) {
+  .research-abstract, .thesis-viewer-section { padding: 14px; }
+  .thesis-viewer-heading { align-items: flex-start; flex-direction: column; }
+  .thesis-pdf-frame { height: 72vh; min-height: 440px; }
+}

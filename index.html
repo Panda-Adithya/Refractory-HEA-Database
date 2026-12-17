@@ -6,31 +6,14 @@
   <meta name="description" content="Browser-based refractory high-entropy alloy composition and thermodynamic explorer.">
   <title>Refractory HEA | Composition & Thermodynamics Explorer</title>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-mark">HEA</div>
-    <div class="brand-copy">
-      <div class="eyebrow">COMPUTATIONAL MATERIALS TOOL</div>
-      <div class="brand-title">Refractory HEA Explorer</div>
-    </div>
-    <div class="top-actions">
-      <span class="status-dot"></span><span class="status-label">Runs in your browser</span>
-      <a class="quiet-link" href="https://panda-adithya.github.io/Refractory-HEA-Database/" target="_blank" rel="noopener">Open database ↗</a>
-    </div>
-  </header>
+
 
   <main class="page">
     <section class="intro">
-      <div>
-        <div class="eyebrow accent">ALLOY DESIGN · COMPOSITION ANALYSIS · THERMODYNAMIC DESCRIPTORS</div>
-        <h1>Composition &amp; thermodynamic explorer</h1>
-        <p>Enter up to eight elements and their atomic percentages to explore elemental properties, pairwise Miedema enthalpies and alloy descriptors.</p>
-      </div>
+      <div class="worksheet-title">Refractory High Entropy Alloy Design</div>
       <div class="formula-chip" id="alloyFormula">Ti50V10Zr24Hf12Ta0.5Al3.5</div>
     </section>
 
@@ -38,12 +21,12 @@
       <div class="section-heading">
         <div>
           <div class="eyebrow">01 / COMPOSITION</div>
-          <h2>Alloy inputs</h2>
-          <p class="muted">Enter atomic number (Z) and atomic percentage (%At). Elemental properties are populated from the supplied workbook data.</p>
+          <h2>Alloy Composition</h2>
+          <p class="muted">Enter Z and atomic percentage (%At).</p>
         </div>
         <div class="input-actions">
-          <button class="btn btn-secondary" id="resetBtn" type="button">Restore workbook example</button>
-          <button class="btn btn-primary" id="calculateBtn" type="button">Recalculate ↗</button>
+          <button class="btn btn-secondary" id="resetBtn" type="button">Restore</button>
+          <button class="btn btn-primary" id="calculateBtn" type="button">Calculate</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -61,7 +44,7 @@
       <div id="errorBox" class="alert hidden" role="alert"></div>
     </section>
 
-    <section class="metric-grid" id="metricCards">
+    <section class="properties-block"><h2>HEA Descriptors</h2><section class="metric-grid" id="metricCards">
       <article class="metric-card"><div class="metric-label">Δχ</div><div class="metric-value" id="m-dchi">—</div><div class="metric-note">Electronegativity difference (%)</div></article>
       <article class="metric-card"><div class="metric-label">ρm</div><div class="metric-value" id="m-rhom">—</div><div class="metric-note">Calculated mean density</div></article>
       <article class="metric-card"><div class="metric-label">δ</div><div class="metric-value" id="m-delta">—</div><div class="metric-note">Atomic size difference (%)</div></article>
@@ -72,12 +55,17 @@
       <article class="metric-card"><div class="metric-label">ΔHmix</div><div class="metric-value" id="m-hmix">—</div><div class="metric-note">Mixing enthalpy (kJ mol⁻¹)</div></article>
       <article class="metric-card"><div class="metric-label">Ω</div><div class="metric-value" id="m-omega">—</div><div class="metric-note">Thermodynamic parameter</div></article>
       <article class="metric-card"><div class="metric-label">Λ</div><div class="metric-value" id="m-lambda">—</div><div class="metric-note">Entropy / size descriptor</div></article>
-    </section>
+    </section></section>
 
     <section class="charts-grid">
       <article class="panel chart-panel chart-wide">
         <div class="chart-title"><div><div class="eyebrow">02 / COMPOSITION</div><h3>Atomic and weight fractions</h3></div><span class="chart-tag">%</span></div>
         <div id="compositionChart" class="chart"></div>
+        <div class="composition-summary">
+          <div class="summary-formula" id="weightFormula">—</div>
+          <div class="small muted">Atomic and weight percentages</div>
+        </div>
+
       </article>
       <article class="panel chart-panel">
         <div class="chart-title"><div><div class="eyebrow">03 / ELEMENTAL PROPERTIES</div><h3>Metallic radius</h3></div><span class="chart-tag">Å</span></div>
@@ -100,34 +88,243 @@
           <span class="chart-tag">kJ mol⁻¹</span>
         </div>
         <div class="table-wrap matrix-wrap"><table class="matrix-table" id="miedemaTable"></table></div>
-        <p class="small muted matrix-note">The diagonal is shown as “—” where the source matrix has no self-interaction value.</p>
+        <p class="small muted matrix-note">Pairwise mixing enthalpy values (kJ mol⁻¹).</p>
       </article>
-      <article class="panel">
-        <div class="section-heading compact"><div><div class="eyebrow">05 / CLASSIFICATION INDICATORS</div><h2>Workbook criteria</h2></div></div>
-        <div class="criteria-list" id="criteriaList"></div>
-        <div class="composition-summary">
-          <div class="eyebrow">NOMINAL COMPOSITION</div>
-          <div class="summary-formula" id="weightFormula">—</div>
-          <div class="small muted">Formula strings use the atomic-percentage and weight-percentage values calculated from the input composition.</div>
+      <article class="panel model-panel">
+        <div class="section-heading compact">
+          <div><div class="eyebrow">05 / CLASSIFICATION INDICATORS</div><h2>Solid-solution models</h2></div>
+          <label class="model-picker-label" for="modelSelect">Select model</label>
+          <select id="modelSelect" class="model-select" aria-label="Select solid-solution model">
+            <option value="M1">M1</option>
+            <option value="M2">M2</option>
+            <option value="M3">M3</option>
+            <option value="M4">M4</option>
+            <option value="M5">M5</option>
+          </select>
+        </div>
+        <div id="modelDetails" class="model-details" aria-live="polite">
+          <table class="model-result-table"><tbody id="modelResult"></tbody></table>
+          <p id="modelNote" class="model-note"></p>
         </div>
       </article>
     </section>
 
-    <section class="panel properties-panel">
-      <div class="section-heading compact"><div><div class="eyebrow">06 / CALCULATED RESULTS</div><h2>Element contribution table</h2><p class="muted">Element-level values used by the alloy calculations.</p></div></div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Element</th><th>Z</th><th>%At</th><th>%Wt</th><th>A (g mol⁻¹)</th><th>Metallic radius (Å)</th><th>VEC</th><th>ρi (g cm⁻³)</th><th>Tm,i (K)</th><th>χe</th></tr></thead>
-          <tbody id="propertiesRows"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <section class="notes">
-      <div><strong>Calculation provenance</strong><p>Elemental properties, Miedema pairwise interaction values, calculation relationships and classification thresholds are extracted from the supplied DataHEA_WB workbook. This web implementation is a reproduction of that workbook logic, not an independent validation of the underlying model.</p></div>
-      <div><strong>Use responsibly</strong><p>Check units, data provenance and model assumptions before using results in publications or design decisions. This page runs calculations locally in the browser; no workbook upload or server-side calculation is required.</p></div>
-    </section>
-    <footer>Refractory HEA Explorer · Browser-based research tool · <span id="year"></span></footer>
+<section class="bottom-info">
+  <div class="bottom-two-col">
+    <section class="research-description">
+  <h2>About this tool</h2>
+  <p>
+    This interactive tool explores the composition-dependent elemental
+    properties and thermodynamic descriptors of refractory high-entropy
+    alloys. It visualises atomic and weight fractions alongside metallic
+    radius, density and melting-point variations, and presents the
+    pairwise Miedema enthalpy interactions used to estimate the mixing
+    enthalpy and evaluate selected solid-solution criteria.
+  </p>
+</section>
+    <section class="descriptor-equations">
+  <h2>HEA Descriptor Equations</h2>
+
+  <p>
+    The following parameters are calculated from the elemental
+    composition, elemental properties and binary Miedema interaction
+    enthalpies.
+  </p>
+
+  <div class="equation-grid">
+
+    <div class="equation-item">
+      <strong>Electronegativity difference (Δχ)</strong>
+      <div>Δχ = 100 √[Σ cᵢ(1 − χᵢ/χ̄)²]</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Mean density (ρₘ)</strong>
+      <div>ρₘ = Σ cᵢAᵢ / Σ(cᵢAᵢ/ρᵢ)</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Atomic size difference (δ)</strong>
+      <div>δ = 100 √[Σ cᵢ(1 − rᵢ/r̄)²]</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Valence electron concentration (VEC)</strong>
+      <div>VEC = Σ cᵢ(VEC)ᵢ</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Radius parameter (γ)</strong>
+      <div>γ = ωL / ωS</div>
+      <div>ωL = 1 − √[((rmin + r̄)² − r̄²)/(rmin + r̄)²]</div>
+      <div>ωS = 1 − √[((rmax + r̄)² − r̄²)/(rmax + r̄)²]</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Mean melting temperature (Tₘ)</strong>
+      <div>Tₘ = Σ cᵢTₘᵢ</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Configurational entropy (ΔSₘᵢₓ)</strong>
+      <div>ΔSₘᵢₓ = −R Σ cᵢ ln(cᵢ)</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Mixing enthalpy (ΔHₘᵢₓ)</strong>
+      <div>ΔHₘᵢₓ = 4 Σᵢ&lt;ⱼ cᵢcⱼHᵢⱼ</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Thermodynamic parameter (Ω)</strong>
+      <div>Ω = TₘΔSₘᵢₓ / (1000 |ΔHₘᵢₓ|)</div>
+    </div>
+
+    <div class="equation-item">
+      <strong>Entropy–size parameter (Λ)</strong>
+      <div>Λ = ΔSₘᵢₓ / δ²</div>
+    </div>
+
+  </div>
+
+  <p class="equation-note">
+    Here, cᵢ is the atomic fraction, Aᵢ is atomic mass,
+    ρᵢ is elemental density, rᵢ is metallic radius,
+    χᵢ is electronegativity, Hᵢⱼ is the binary Miedema
+    interaction enthalpy, and R is the gas constant
+    (8.314 J mol⁻¹ K⁻¹).
+  </p>
+</section>
+  </div>
+  <section class="model-reference">
+  <h2>References</h2>
+  <ol class="reference-list">
+    <li>
+      Yang, X. &amp; Zhang, Y. (2012). Prediction of high-entropy stabilized
+      solid-solution in multi-component alloys. <em>Materials Chemistry and Physics,
+      132</em>, 233–238.
+      <a href="https://doi.org/10.1016/j.matchemphys.2011.11.021"
+         target="_blank" rel="noopener">https://doi.org/10.1016/j.matchemphys.2011.11.021</a>
+      <span class="reference-model">M1 — Ω and δ criterion.</span>
+    </li>
+    <li>
+      Guo, S., Hu, Q., Ng, C. &amp; Liu, C. T. (2013). More than entropy in
+      high-entropy alloys: Forming solid solutions or amorphous phase.
+      <em>Intermetallics, 41</em>, 96–103.
+      <a href="https://doi.org/10.1016/j.intermet.2013.05.002"
+         target="_blank" rel="noopener">https://doi.org/10.1016/j.intermet.2013.05.002</a>
+      <span class="reference-model">M2 — ΔHmix and δ criterion.</span>
+    </li>
+    <li>
+      Wang, Z., Huang, Y., Yang, Y., Wang, J. &amp; Liu, C. T. (2015).
+      Atomic-size effect and solid solubility of multicomponent alloys.
+      <em>Scripta Materialia, 94</em>, 28–31.
+      <a href="https://doi.org/10.1016/j.scriptamat.2014.09.010"
+         target="_blank" rel="noopener">https://doi.org/10.1016/j.scriptamat.2014.09.010</a>
+      <span class="reference-model">M3 — γ criterion.</span>
+    </li>
+    <li>
+      Singh, A. K., Kumar, N., Dwivedi, A. &amp; Subramaniam, A. (2014).
+      A geometrical parameter for the formation of disordered solid solutions
+      in multi-component alloys. <em>Intermetallics, 53</em>, 112–119.
+      <a href="https://doi.org/10.1016/j.intermet.2014.04.019"
+         target="_blank" rel="noopener">https://doi.org/10.1016/j.intermet.2014.04.019</a>
+      <span class="reference-model">M4 — Λ criterion.</span>
+    </li>
+    <li>
+      Li, Y., Kurpaska, Ł., Lu, E., Xie, Z., Kim, H. S. &amp; Huo, W. (2024).
+      Body-centered cubic phase stability in cobalt-free refractory high-entropy
+      alloys. <em>Results in Physics, 60</em>, 107688.
+      <a href="https://doi.org/10.1016/j.rinp.2024.107688"
+         target="_blank" rel="noopener">https://doi.org/10.1016/j.rinp.2024.107688</a>
+      <span class="reference-model">M5 — cobalt-free RHEA BCC phase-stability framework.</span>
+    </li>
+    <li>
+      Ghosh, P. S., Ali, K. &amp; Arya, A. (2024). Efficient screening of
+      single phase forming low-activation high entropy alloys.
+      <em>Journal of Alloys and Compounds</em>, Article 173172.
+      <a href="https://doi.org/10.1016/j.jallcom.2023.173172"
+         target="_blank" rel="noopener">https://doi.org/10.1016/j.jallcom.2023.173172</a>
+      <span class="reference-model">Source paper comparing empirical screening models.</span>
+    </li>
+  </ol>
+</section>
+  <section class="research-abstract">
+    <h2>Research Abstract</h2>
+    <p>
+      Refractory high-entropy alloys (RHEAs) are of interest for advanced nuclear
+      applications because of their potential for high-temperature service.
+      This work investigates a parametric, model-based approach to the design
+      of low-activation refractory alloys, followed by experimental assessment
+      and a subsequent CALPHAD-based phase-stability screening strategy. The
+      initial alloy-design framework considered thermodynamic and structural
+      requirements for solid-solution formation, including mixing enthalpy,
+      atomic-size mismatch, valence electron concentration and the selection
+      of refractory elements. Candidate Al-containing alloy systems were
+      selected and produced by suction casting.
+    </p>
+    <p>
+      The as-cast alloys were homogenised at 1400 °C for 15 h and examined
+      using optical microscopy, electron-probe microanalysis (EPMA), X-ray
+      diffraction (XRD) and differential scanning calorimetry (DSC). Thermal
+      expansion behaviour was also considered in comparison with the D9 and
+      HT9 nuclear-grade steels. The experimental observations, including
+      elemental distributions and phase constitution, informed a reassessment
+      of the initial empirical design approach and motivated a more systematic
+      evaluation of phase-prediction models.
+    </p>
+    <p>
+      In the subsequent computational stage, empirical phase-prediction models
+      were compared against reported experimental phase data, and model-based
+      composition distributions were examined to identify promising refractory
+      alloy chemistries. This screening highlighted limitations in relying
+      exclusively on empirical criteria, particularly when assessing phase
+      stability across broader composition ranges and the effects of Al
+      additions. CALPHAD calculations were therefore carried out for the
+      Ti–Zr–Hf–V–Ta system using the TCHEA7 thermodynamic database through the
+      TC-Python interface. Temperature- and composition-dependent calculations
+      were used to track phase evolution and identify compositional regions
+      predicted to exhibit a single BCC phase. Two prospective compositions
+      were identified with a calculated BCC phase fraction of unity and were
+      assessed using both empirical descriptors and CALPHAD results.
+    </p>
+    <p>
+      The study thus progresses from parametric alloy design and experimental
+      observations to model comparison and CALPHAD-guided phase-stability
+      screening. It demonstrates the value of combining empirical criteria
+      with thermodynamic calculations to prioritise RHEA compositions before
+      further alloy fabrication and validation. The identified compositions
+      are computationally prospective candidates; their irradiation response
+      and activation characteristics require dedicated future evaluation.
+    </p>
+  </section>
+
+  <section class="thesis-viewer-section">
+    <div class="thesis-viewer-heading">
+      <div>
+        <h2>Thesis Brief</h2>
+        <p class="muted">Master's research summary. This work was carried out at IGCAR, Kalpakkam in the Physical Metallrgy Division, Thermophysical and Materials Modelling Group.</p>
+      </div>
+      <span class="chart-tag">PDF · 10 pages</span>
+    </div>
+    <div class="thesis-pdf-frame">
+      <iframe
+        src="assets/thesis-brief.pdf#toolbar=0&navpanes=0&view=FitH"
+        title="M.Tech Thesis Brief — Refractory High-Entropy Alloys"
+        loading="lazy">
+      </iframe>
+    </div>
+    <p class="small muted thesis-viewer-note">
+      
+    </p>
+  </section>
+</section>
+</section>
+
+
+
+
   </main>
   <script src="assets/app.js"></script>
 </body>
